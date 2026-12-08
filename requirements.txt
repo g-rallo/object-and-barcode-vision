@@ -1,0 +1,40 @@
+# PyTorch's CPU-only wheels carry an explicit "+cpu" version suffix, distinct
+# from the default (CUDA-bundled, several-GB) version string pip resolves to
+# otherwise. `--extra-index-url` *adds* a second index rather than replacing
+# PyPI, so the PyPI-only packages below (opencv, segment-anything, ...) still
+# resolve normally; pinning the exact +cpu versions below is what makes pip
+# pick the small CPU wheel unambiguously from that index in one pass. A plain
+# `pip install -r requirements.txt` is the whole install -- no separate step.
+--extra-index-url https://download.pytorch.org/whl/cpu
+
+# Core
+numpy>=1.26,<3
+opencv-python-headless>=4.9,<5
+pillow>=10.0
+scipy>=1.11
+
+# Zero-shot object localization + open-vocabulary naming (task 1)
+torch==2.15.0+cpu
+torchvision==0.29.2+cpu
+segment-anything>=1.0
+transformers>=4.40,<6
+
+# Notebook execution
+jupyter>=1.0
+matplotlib>=3.8
+
+# Optional: side-by-side accuracy benchmarks for the hand-written Code128
+# decoder only -- neither is ever used in the actual decode path, and the
+# benchmark cells degrade gracefully if a library isn't importable.
+# zxing-cpp ships libzxing statically in its own wheel, so no OS package is
+# needed; pyzbar instead binds to the system's libzbar shared library,
+# which is a separate OS install (not a Python package) -- e.g.
+# `apt-get install libzbar0` on Debian/Ubuntu or `brew install zbar` on
+# macOS -- done outside any venv, in addition to `pip install pyzbar` below.
+zxing-cpp>=2.2
+pyzbar>=0.1.9
+
+# Optional: renders synthetic Code128 images with known ground-truth strings
+# to validate the hand-written decoder's logic independent of the real,
+# harder photographs -- used purely as an image renderer, never as a decoder.
+python-barcode>=0.15
